@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitPro Academia — Sistema de Gestão</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent: #1D9E75;
+    --accent-light: #E1F5EE;
+    --accent-dark: #085041;
+    --accent-mid: #9FE1CB;
+    --danger: #E24B4A;
+    --danger-light: #FCEBEB;
+    --warn: #BA7517;
+    --warn-light: #FAEEDA;
+    --success-light: #EAF3DE;
+    --success-dark: #3B6D11;
+    --gray-light: #F1EFE8;
+    --gray-mid: #B4B2A9;
+    --bg: #ffffff;
+    --bg2: #f8f8f6;
+    --bg3: #F1EFE8;
+    --text: #1a1a18;
+    --text2: #5F5E5A;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252522;
+      --bg3: #2c2c2a;
+      --text: #f0ede8;
+      --text2: #a8a49e;
+      --text3: #6e6b65;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --accent-light: #04342C;
+      --accent-dark: #9FE1CB;
+      --accent-mid: #1D9E75;
+      --danger-light: #501313;
+      --danger: #F09595;
+      --warn-light: #412402;
+      --warn: #FAC775;
+      --success-light: #173404;
+      --success-dark: #C0DD97;
+    }
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* SIDEBAR */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 220px;
+    background: var(--bg);
+    border-right: 0.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    padding: 0 0 1rem;
+  }
+
+  .logo-area {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 0.75rem;
+  }
+
+  .logo-row { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 38px; height: 38px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-icon svg { width: 22px; height: 22px; fill: #fff; }
+  .logo-name { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+  .nav-section { padding: 0 0.75rem; }
+  .nav-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); padding: 0.5rem 0.5rem 0.25rem; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: none; background: transparent; width: 100%; text-align: left;
+  }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.6; }
+  .nav-item:hover { background: var(--bg2); color: var(--text); }
+  .nav-item:hover svg { opacity: 0.9; }
+  .nav-item.active { background: var(--accent-light); color: var(--accent-dark); font-weight: 600; }
+  .nav-item.active svg { opacity: 1; fill: var(--accent); }
+
+  .sidebar-bottom { margin-top: auto; padding: 0 0.75rem 0; }
+  .sidebar-version { font-size: 11px; color: var(--text3); padding: 0.5rem 0.5rem; }
+
+  /* MAIN */
+  .main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; }
+
+  .topbar {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0.85rem 1.75rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .page-title { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+  .page-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+
+  .content { padding: 1.5rem 1.75rem; }
+
+  /* METRICS */
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .metric-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .metric-icon { width: 32px; height: 32px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .metric-icon svg { width: 16px; height: 16px; }
+  .metric-label { font-size: 11px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .metric-val { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; line-height: 1; }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .card-title { font-size: 14px; font-weight: 700; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn svg { width: 13px; height: 13px; }
+  .btn:hover { background: var(--bg2); }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn.danger { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
+  .btn.danger:hover { background: var(--danger); color: #fff; }
+  .btn.sm { padding: 4px 10px; font-size: 11px; }
+  .btn.icon-only { padding: 6px; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group.third { grid-column: span 1; }
+  label { font-size: 11px; color: var(--text2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.15);
+  }
+  textarea { resize: vertical; min-height: 60px; }
+
+  /* PLANO CARDS */
+  .plano-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+  .plano-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .plano-card:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+  .plano-card.selected { border-color: var(--accent); background: var(--accent-light); }
+  .plano-card .plano-nome { font-size: 13px; font-weight: 700; }
+  .plano-card .plano-preco { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .plano-card .plano-desc { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 8px 12px;
+    font-size: 10px; font-weight: 700;
+    color: var(--text3);
+    border-bottom: 0.5px solid var(--border);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    background: var(--bg2);
+  }
+  th:first-child { border-radius: var(--radius) 0 0 0; }
+  th:last-child { border-radius: 0 var(--radius) 0 0; }
+  td { padding: 10px 12px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--bg2); }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .badge.ativo { background: var(--accent-light); color: var(--accent-dark); }
+  .badge.ativo::before { background: var(--accent); }
+  .badge.inativo { background: var(--bg3); color: var(--text2); border: 0.5px solid var(--border2); }
+  .badge.inativo::before { background: var(--gray-mid); }
+  .badge.pago { background: var(--success-light); color: var(--success-dark); }
+  .badge.pago::before { background: #639922; }
+  .badge.pendente { background: var(--warn-light); color: var(--warn); }
+  .badge.pendente::before { background: var(--warn); }
+  .badge.vencido { background: var(--danger-light); color: var(--danger); }
+  .badge.vencido::before { background: var(--danger); }
+
+  /* AVATAR */
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent-light);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--accent-dark);
+    flex-shrink: 0;
+  }
+  .avatar-lg { width: 52px; height: 52px; font-size: 18px; }
+
+  /* MODAL */
+  .modal-bg {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--bg);
+    border-radius: var(--radius-xl);
+    border: 0.5px solid var(--border);
+    padding: 1.5rem;
+    width: min(520px, 96vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+  .modal-header h3 { font-size: 16px; font-weight: 700; }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: none; background: var(--bg2);
+    color: var(--text2); cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: var(--bg3); }
+  .modal-footer {
+    display: flex; gap: 8px; justify-content: flex-end;
+    margin-top: 1.25rem; padding-top: 1rem;
+    border-top: 0.5px solid var(--border);
+  }
+
+  /* SEARCH BAR */
+  .toolbar { display: flex; gap: 8px; margin-bottom: 1rem; align-items: center; flex-wrap: wrap; }
+  .toolbar input { flex: 1; min-width: 180px; }
+  .toolbar select { min-width: 140px; }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center; padding: 2.5rem 1rem;
+    color: var(--text3); font-size: 13px;
+  }
+  .empty svg { width: 40px; height: 40px; opacity: 0.3; margin: 0 auto 10px; display: block; fill: var(--text3); }
+
+  /* DASHBOARD */
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .pay-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 0.5px solid var(--border);
+    gap: 12px;
+  }
+  .pay-row:last-child { border-bottom: none; }
+  .pay-name { font-weight: 600; font-size: 13px; }
+  .pay-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* DETAIL */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .detail-field { background: var(--bg2); border-radius: var(--radius); padding: 10px 12px; }
+  .detail-field-label { font-size: 10px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+  .detail-field-val { font-size: 13px; font-weight: 600; }
+
+  /* ALERT */
+  .alert { border-radius: var(--radius); padding: 10px 14px; font-size: 12px; font-weight: 600; margin-bottom: 1rem; }
+  .alert.warn { background: var(--warn-light); color: var(--warn); }
+  .alert.danger { background: var(--danger-light); color: var(--danger); }
+  .alert.success { background: var(--success-light); color: var(--success-dark); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    background: var(--text); color: var(--bg);
+    padding: 10px 18px; border-radius: var(--radius);
+    font-size: 13px; font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    z-index: 999;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .sidebar { width: 200px; }
+    .main { margin-left: 200px; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .dash-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .plano-grid { grid-template-columns: 1fr; }
+    .content { padding: 1rem; }
+  }
+  @media (max-width: 560px) {
+    .sidebar { position: fixed; left: -220px; transition: left 0.25s; }
+    .sidebar.open { left: 0; }
+    .main { margin-left: 0; }
+    .topbar { padding: 0.75rem 1rem; }
+    .menu-toggle { display: flex !important; }
+  }
+  .menu-toggle {
+    display: none; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: var(--radius);
+    border: 0.5px solid var(--border2); background: transparent;
+    cursor: pointer; color: var(--text);
+  }
+  .menu-toggle svg { width: 16px; height: 16px; }
+
+  /* COL ACTIONS */
+  .actions { display: flex; gap: 5px; flex-wrap: nowrap; }
+
+  /* HIGHLIGHT */
+  .highlight { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo-area">
+      <div class="logo-row">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg>
+        </div>
+        <div>
+          <div class="logo-name">FitPro</div>
+          <div class="logo-sub">Academia</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <button class="nav-item active" onclick="showSection('dashboard')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="showSection('clientes')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        Clientes
+      </button>
+      <button class="nav-item" onclick="showSection('mensalidades')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+        Mensalidades
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-version">v1.0.0 — 2026</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+        <div>
+          <div class="page-title" id="pageTitle">Dashboard</div>
+          <div class="page-sub" id="pageSub">Visão geral da academia</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn primary" id="topAction" onclick="topActionClick()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          Novo cliente
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- METRICS -->
+      <div class="metrics" id="metrics">
+        <div class="metric-card">
+          <div class="metric-icon" style="background:var(--accent-light)">
+            <svg viewBox="0 0 24 24" fill="var(--accent)"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          </div>
+          <div class="metric-label">Total de alunos</div>
+          <div class="metric-val" id="m-total">0</div>
+          <div class="metric-sub">cadastrados no sistema</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="background:var(--success-light)">
+            <svg viewBox="0 0 24 24" fill="var(--success-dark)"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          </div>
+          <div class="metric-label">Alunos ativos</div>
+          <div class="metric-val" id="m-ativos">0</div>
+          <div class="metric-sub">com plano vigente</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="background:#E6F1FB">
+            <svg viewBox="0 0 24 24" fill="#185FA5"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+          </div>
+          <div class="metric-label">Receita do mês</div>
+          <div class="metric-val" id="m-receita" style="font-size:20px">R$ 0</div>
+          <div class="metric-sub">mensalidades pagas</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="background:var(--danger-light)">
+            <svg viewBox="0 0 24 24" fill="var(--danger)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          </div>
+          <div class="metric-label">Inadimplentes</div>
+          <div class="metric-val" id="m-vencidos" style="color:var(--danger)">0</div>
+          <div class="metric-sub">pagamentos vencidos</div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="section active" id="sec-dashboard">
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">⚡ Vencimentos próximos (7 dias)</span>
+            </div>
+            <div id="dash-vencimentos"><div class="empty"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Nenhum vencimento nos próximos 7 dias</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">💰 Últimos pagamentos</span>
+            </div>
+            <div id="dash-pagamentos"><div class="empty"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2z"/></svg>Nenhum pagamento registrado</div></div>
+          </div>
+        </div>
+        <div class="card" id="dash-inadimplentes-card">
+          <div class="card-header">
+            <span class="card-title">🔴 Alunos inadimplentes</span>
+          </div>
+          <div id="dash-inadimplentes"><div class="empty">Nenhum aluno inadimplente. Ótimo!</div></div>
+        </div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div class="section" id="sec-clientes">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Lista de clientes</span>
+            <span id="count-clientes" style="font-size:12px;color:var(--text2)"></span>
+          </div>
+          <div class="toolbar">
+            <input type="text" id="search-cliente" placeholder="🔍 Buscar por nome, CPF ou plano..." oninput="renderClientes()">
+            <select id="filter-status" onchange="renderClientes()">
+              <option value="">Todos os status</option>
+              <option value="ativo">Ativo</option>
+              <option value="inativo">Inativo</option>
+            </select>
+            <select id="filter-plano" onchange="renderClientes()">
+              <option value="">Todos os planos</option>
+              <option value="Mensal">Mensal</option>
+              <option value="Trimestral">Trimestral</option>
+              <option value="Anual">Anual</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aluno</th>
+                  <th>Plano</th>
+                  <th>Telefone</th>
+                  <th>Início</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-clientes"></tbody>
+            </table>
+            <div id="empty-clientes" class="empty" style="display:none">
+              <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              Nenhum cliente encontrado.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENSALIDADES -->
+      <div class="section" id="sec-mensalidades">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Controle de mensalidades</span>
+            <span id="count-mens" style="font-size:12px;color:var(--text2)"></span>
+          </div>
+          <div class="toolbar">
+            <input type="text" id="search-pag" placeholder="🔍 Buscar por aluno..." oninput="renderMensalidades()">
+            <select id="filter-pag" onchange="renderMensalidades()">
+              <option value="">Todos os status</option>
+              <option value="pago">Pago</option>
+              <option value="pendente">Pendente</option>
+              <option value="vencido">Vencido</option>
+            </select>
+            <select id="filter-mes" onchange="renderMensalidades()">
+              <option value="">Todos os meses</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aluno</th>
+                  <th>Plano</th>
+                  <th>Referência</th>
+                  <th>Vencimento</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                  <th>Pago em</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-mensalidades"></tbody>
+            </table>
+            <div id="empty-mensalidades" class="empty" style="display:none">
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2z"/></svg>
+              Nenhuma mensalidade encontrada.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- MODAL CLIENTE -->
+<div class="modal-bg" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-cliente-title">Novo cliente</h3>
+      <button class="modal-close" onclick="closeModal('modal-cliente')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nome completo *</label>
+        <input id="c-nome" type="text" placeholder="Ex: João da Silva">
+      </div>
+      <div class="form-group">
+        <label>CPF *</label>
+        <input id="c-cpf" type="text" placeholder="000.000.000-00" maxlength="14" oninput="maskCPF(this)">
+      </div>
+      <div class="form-group">
+        <label>Telefone</label>
+        <input id="c-tel" type="text" placeholder="(00) 00000-0000" maxlength="15" oninput="maskTel(this)">
+      </div>
+      <div class="form-group">
+        <label>Data de nascimento</label>
+        <input id="c-nasc" type="date">
+      </div>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input id="c-email" type="email" placeholder="email@exemplo.com">
+      </div>
+      <div class="form-group full">
+        <label>Plano *</label>
+        <div class="plano-grid">
+          <div class="plano-card" onclick="selectPlano(this,'Mensal',99.90)" data-plano="Mensal">
+            <div class="plano-nome">Mensal</div>
+            <div class="plano-preco">R$ 99,90 / mês</div>
+            <div class="plano-desc">Acesso livre à academia</div>
+          </div>
+          <div class="plano-card" onclick="selectPlano(this,'Trimestral',269.90)" data-plano="Trimestral">
+            <div class="plano-nome">Trimestral</div>
+            <div class="plano-preco">R$ 269,90 / trim.</div>
+            <div class="plano-desc">Economia de 10%</div>
+          </div>
+          <div class="plano-card" onclick="selectPlano(this,'Anual',899.90)" data-plano="Anual">
+            <div class="plano-nome">Anual</div>
+            <div class="plano-preco">R$ 899,90 / ano</div>
+            <div class="plano-desc">Melhor custo-benefício</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Data de início *</label>
+        <input id="c-inicio" type="date">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="c-status">
+          <option value="ativo">Ativo</option>
+          <option value="inativo">Inativo</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Observações</label>
+        <textarea id="c-obs" placeholder="Informações adicionais sobre o aluno..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn primary" onclick="salvarCliente()">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+        Salvar cliente
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PAGAMENTO -->
+<div class="modal-bg" id="modal-pagamento">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Registrar pagamento</h3>
+      <button class="modal-close" onclick="closeModal('modal-pagamento')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Aluno *</label>
+        <select id="p-aluno" onchange="onAlunoChange()"></select>
+      </div>
+      <div class="form-group">
+        <label>Mês de referência *</label>
+        <input id="p-ref" type="month">
+      </div>
+      <div class="form-group">
+        <label>Data de vencimento *</label>
+        <input id="p-venc" type="date">
+      </div>
+      <div class="form-group">
+        <label>Valor (R$) *</label>
+        <input id="p-valor" type="number" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label>Status *</label>
+        <select id="p-status" onchange="onStatusChange()">
+          <option value="pendente">Pendente</option>
+          <option value="pago">Pago</option>
+          <option value="vencido">Vencido</option>
+        </select>
+      </div>
+      <div class="form-group" id="p-datapag-group">
+        <label>Data de pagamento</label>
+        <input id="p-datapag" type="date">
+      </div>
+      <div class="form-group">
+        <label>Forma de pagamento</label>
+        <select id="p-forma">
+          <option value="">— Selecione —</option>
+          <option>Dinheiro</option>
+          <option>Pix</option>
+          <option>Cartão de débito</option>
+          <option>Cartão de crédito</option>
+          <option>Boleto</option>
+          <option>Transferência</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Observação</label>
+        <input id="p-obs" type="text" placeholder="Opcional...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-pagamento')">Cancelar</button>
+      <button class="btn primary" onclick="salvarPagamento()">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+        Salvar pagamento
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALHE CLIENTE -->
+<div class="modal-bg" id="modal-detalhe">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="det-titulo">Detalhe do cliente</h3>
+      <button class="modal-close" onclick="closeModal('modal-detalhe')">✕</button>
+    </div>
+    <div id="det-body"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-detalhe')">Fechar</button>
+      <button class="btn" id="det-pagar" onclick="">+ Mensalidade</button>
+      <button class="btn primary" id="det-editar">Editar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== ESTADO ==========
+let clientes = [];
+let mensalidades = [];
+let planoSelecionado = null;
+let editandoId = null;
+const STORAGE_K = 'fitpro_v2';
+
+function loadData() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_K) || 'null');
+    if (d) { clientes = d.clientes || []; mensalidades = d.mensalidades || []; return; }
+  } catch(e) {}
+  initDemo();
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_K, JSON.stringify({ clientes, mensalidades })); } catch(e) {}
+}
+
+function initDemo() {
+  const today = new Date();
+  const iso = (d) => d.toISOString().split('T')[0];
+  const add = (d, n) => { const r = new Date(d); r.setDate(r.getDate()+n); return r; };
+
+  clientes = [
+    { id:1, nome:'Ana Beatriz Lima', cpf:'123.456.789-00', tel:'(16) 98765-4321', email:'ana@email.com', nasc:'1995-04-12', plano:'Mensal', valor:99.90, inicio:iso(add(today,-20)), status:'ativo', obs:'' },
+    { id:2, nome:'Carlos Eduardo Souza', cpf:'987.654.321-00', tel:'(16) 91234-5678', email:'carlos@email.com', nasc:'1988-11-23', plano:'Trimestral', valor:269.90, inicio:iso(add(today,-50)), status:'ativo', obs:'Frequenta seg/qua/sex' },
+    { id:3, nome:'Fernanda Costa', cpf:'456.789.123-00', tel:'(16) 99111-2233', email:'fe@email.com', nasc:'2000-07-05', plano:'Anual', valor:899.90, inicio:iso(add(today,-120)), status:'ativo', obs:'' },
+    { id:4, nome:'Roberto Alves', cpf:'111.222.333-44', tel:'(16) 98000-1122', email:'rob@email.com', nasc:'1980-01-30', plano:'Mensal', valor:99.90, inicio:iso(add(today,-90)), status:'inativo', obs:'Pausou por viagem' },
+    { id:5, nome:'Juliana Mendes', cpf:'222.333.444-55', tel:'(16) 97888-9900', email:'ju@email.com', nasc:'1997-03-18', plano:'Mensal', valor:99.90, inicio:iso(add(today,-5)), status:'ativo', obs:'' },
+  ];
+
+  const mes = today.toISOString().slice(0,7);
+  mensalidades = [
+    { id:1, clienteId:1, ref:mes, venc:iso(add(today,-5)), valor:99.90, status:'pago', datapag:iso(add(today,-3)), forma:'Pix', obs:'' },
+    { id:2, clienteId:2, ref:mes, venc:iso(add(today,2)), valor:99.90, status:'pendente', datapag:'', forma:'', obs:'' },
+    { id:3, clienteId:3, ref:mes, venc:iso(add(today,6)), valor:99.90, status:'pendente', datapag:'', forma:'', obs:'' },
+    { id:4, clienteId:4, ref:'2026-02', venc:iso(add(today,-25)), valor:99.90, status:'vencido', datapag:'', forma:'', obs:'Não retornou contato' },
+    { id:5, clienteId:5, ref:mes, venc:iso(add(today,4)), valor:99.90, status:'pendente', datapag:'', forma:'', obs:'' },
+    { id:6, clienteId:1, ref:'2026-03', venc:iso(add(today,-35)), valor:99.90, status:'pago', datapag:iso(add(today,-32)), forma:'Cartão de crédito', obs:'' },
+  ];
+  save();
+}
+
+// ========== UTILS ==========
+function nextId(arr) { return arr.length ? Math.max(...arr.map(x=>x.id))+1 : 1; }
+function initials(nome) { return nome.split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('').toUpperCase(); }
+function fmtBRL(v) { return 'R$ ' + parseFloat(v).toFixed(2).replace('.', ','); }
+function fmtDate(s) { if(!s) return '—'; const [y,m,d] = s.split('-'); return `${d}/${m}/${y}`; }
+function fmtMes(s) { if(!s) return '—'; const [y,m] = s.split('-'); const nomes=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']; return `${nomes[parseInt(m)-1]}/${y}`; }
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function addDays(str, n) { const d = new Date(str); d.setDate(d.getDate()+n); return d.toISOString().split('T')[0]; }
+
+function statusBadge(s) {
+  const label = { ativo:'Ativo', inativo:'Inativo', pago:'Pago', pendente:'Pendente', vencido:'Vencido' };
+  return `<span class="badge ${s}">${label[s]||s}</span>`;
+}
+
+function toast(msg, tipo='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = tipo==='danger' ? 'var(--danger)' : tipo==='success' ? 'var(--accent)' : 'var(--text)';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ========== NAV ==========
+const pageTitles = {
+  dashboard: ['Dashboard', 'Visão geral da academia'],
+  clientes: ['Clientes', 'Cadastro e gerenciamento de alunos'],
+  mensalidades: ['Mensalidades', 'Controle de pagamentos']
+};
+const topActions = {
+  dashboard: null,
+  clientes: ['Novo cliente', () => openModalCliente()],
+  mensalidades: ['Registrar pagamento', () => openModal('modal-pagamento')]
+};
+
+function showSection(s) {
+  document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('sec-'+s).classList.add('active');
+  document.querySelectorAll('.nav-item')[['dashboard','clientes','mensalidades'].indexOf(s)].classList.add('active');
+
+  const [title, sub] = pageTitles[s];
+  document.getElementById('pageTitle').textContent = title;
+  document.getElementById('pageSub').textContent = sub;
+
+  const action = topActions[s];
+  const btn = document.getElementById('topAction');
+  if(action) {
+    btn.style.display = 'inline-flex';
+    btn.querySelector('svg').nextSibling ? null : null;
+    btn.onclick = action[1];
+    btn.childNodes[btn.childNodes.length-1].textContent = ' '+action[0];
+  } else {
+    btn.style.display = 'none';
+  }
+
+  if(s==='clientes') renderClientes();
+  if(s==='mensalidades') { populateMesFilter(); renderMensalidades(); }
+  if(s==='dashboard') renderDashboard();
+  updateMetrics();
+
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+// ========== METRICS ==========
+function updateMetrics() {
+  const mes = todayStr().slice(0,7);
+  document.getElementById('m-total').textContent = clientes.length;
+  document.getElementById('m-ativos').textContent = clientes.filter(c=>c.status==='ativo').length;
+  const receita = mensalidades.filter(m=>m.status==='pago'&&m.ref===mes).reduce((a,m)=>a+parseFloat(m.valor||0),0);
+  document.getElementById('m-receita').textContent = fmtBRL(receita);
+  document.getElementById('m-vencidos').textContent = mensalidades.filter(m=>m.status==='vencido').length;
+}
+
+// ========== DASHBOARD ==========
+function renderDashboard() {
+  const today = todayStr();
+  const in7 = addDays(today, 7);
+
+  // Vencimentos próximos
+  const prox = mensalidades.filter(m => m.status !== 'pago' && m.venc >= today && m.venc <= in7);
+  const vDiv = document.getElementById('dash-vencimentos');
+  if(prox.length) {
+    vDiv.innerHTML = prox.map(m => {
+      const c = clientes.find(x=>x.id===m.clienteId) || {nome:'?'};
+      const diff = Math.ceil((new Date(m.venc) - new Date(today)) / 86400000);
+      const diffStr = diff===0 ? 'Vence hoje' : diff===1 ? 'Amanhã' : `Em ${diff} dias`;
+      return `<div class="pay-row">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar">${initials(c.nome)}</div>
+          <div><div class="pay-name">${c.nome}</div><div class="pay-sub">${c.plano} · ${fmtBRL(m.valor)}</div></div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:12px;font-weight:700;color:var(--warn)">${diffStr}</div>
+          <div style="font-size:11px;color:var(--text2)">${fmtDate(m.venc)}</div>
+        </div>
+      </div>`;
+    }).join('');
+  } else {
+    vDiv.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Nenhum vencimento nos próximos 7 dias</div>';
+  }
+
+  // Últimos pagamentos
+  const pagos = [...mensalidades].filter(m=>m.status==='pago').reverse().slice(0,6);
+  const pDiv = document.getElementById('dash-pagamentos');
+  if(pagos.length) {
+    pDiv.innerHTML = pagos.map(m => {
+      const c = clientes.find(x=>x.id===m.clienteId) || {nome:'?'};
+      return `<div class="pay-row">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar">${initials(c.nome)}</div>
+          <div><div class="pay-name">${c.nome}</div><div class="pay-sub">${fmtMes(m.ref)} · ${m.forma||'—'}</div></div>
+        </div>
+        <span class="highlight">${fmtBRL(m.valor)}</span>
+      </div>`;
+    }).join('');
+  } else {
+    pDiv.innerHTML = '<div class="empty">Nenhum pagamento registrado</div>';
+  }
+
+  // Inadimplentes
+  const inads = mensalidades.filter(m=>m.status==='vencido');
+  const iDiv = document.getElementById('dash-inadimplentes');
+  if(inads.length) {
+    iDiv.innerHTML = inads.map(m => {
+      const c = clientes.find(x=>x.id===m.clienteId) || {nome:'?'};
+      const dias = Math.ceil((new Date(today) - new Date(m.venc)) / 86400000);
+      return `<div class="pay-row">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:var(--danger-light);color:var(--danger)">${initials(c.nome)}</div>
+          <div><div class="pay-name">${c.nome}</div><div class="pay-sub">${c.plano} · Venceu ${fmtDate(m.venc)}</div></div>
+        </div>
+        <div style="text-align:right">
+          <span style="font-size:12px;font-weight:700;color:var(--danger)">${dias}d em atraso</span>
+          <div style="font-size:11px;color:var(--text2)">${fmtBRL(m.valor)}</div>
+        </div>
+      </div>`;
+    }).join('');
+  } else {
+    iDiv.innerHTML = '<div class="empty">Nenhum aluno inadimplente. Ótimo!</div>';
+  }
+}
+
+// ========== CLIENTES ==========
+function renderClientes() {
+  const q = (document.getElementById('search-cliente').value||'').toLowerCase();
+  const st = document.getElementById('filter-status').value;
+  const pl = document.getElementById('filter-plano').value;
+
+  let list = clientes.filter(c => {
+    const match = c.nome.toLowerCase().includes(q) || c.cpf.includes(q) || (c.plano||'').toLowerCase().includes(q) || (c.email||'').toLowerCase().includes(q);
+    const sOk = !st || c.status===st;
+    const pOk = !pl || c.plano===pl;
+    return match && sOk && pOk;
+  });
+
+  document.getElementById('count-clientes').textContent = `${list.length} registro(s)`;
+  const tbody = document.getElementById('tabela-clientes');
+  const empty = document.getElementById('empty-clientes');
+
+  if(!list.length) { tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  tbody.innerHTML = list.map(c => {
+    const hasVencido = mensalidades.some(m=>m.clienteId===c.id&&m.status==='vencido');
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="${hasVencido?'background:var(--danger-light);color:var(--danger)':''}">${initials(c.nome)}</div>
+          <div>
+            <div style="font-weight:600">${c.nome}</div>
+            <div style="font-size:11px;color:var(--text2)">${c.cpf}</div>
+          </div>
+        </div>
+      </td>
+      <td>${c.plano||'—'}</td>
+      <td>${c.tel||'—'}</td>
+      <td>${fmtDate(c.inicio)}</td>
+      <td>${statusBadge(c.status)}${hasVencido?' <span class="badge vencido">Inadimplente</span>':''}</td>
+      <td>
+        <div class="actions">
+          <button class="btn sm" onclick="verCliente(${c.id})">Ver</button>
+          <button class="btn sm" onclick="editarCliente(${c.id})">Editar</button>
+          <button class="btn sm danger" onclick="excluirCliente(${c.id})">Excluir</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function verCliente(id) {
+  const c = clientes.find(x=>x.id===id); if(!c) return;
+  const mens = mensalidades.filter(m=>m.clienteId===id);
+  const totalPago = mens.filter(m=>m.status==='pago').reduce((a,m)=>a+parseFloat(m.valor||0),0);
+
+  document.getElementById('det-titulo').textContent = c.nome;
+  document.getElementById('det-editar').onclick = () => { closeModal('modal-detalhe'); editarCliente(id); };
+  document.getElementById('det-pagar').onclick = () => { closeModal('modal-detalhe'); openModal('modal-pagamento'); document.getElementById('p-aluno').value=id; onAlunoChange(); };
+
+  document.getElementById('det-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:0.5px solid var(--border)">
+      <div class="avatar avatar-lg">${initials(c.nome)}</div>
+      <div>
+        <div style="font-size:16px;font-weight:700">${c.nome}</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:2px">${c.email||'—'} · ${c.tel||'—'}</div>
+        <div style="margin-top:6px">${statusBadge(c.status)}</div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-field"><div class="detail-field-label">CPF</div><div class="detail-field-val">${c.cpf}</div></div>
+      <div class="detail-field"><div class="detail-field-label">Plano</div><div class="detail-field-val">${c.plano} — ${fmtBRL(c.valor)}</div></div>
+      <div class="detail-field"><div class="detail-field-label">Data de início</div><div class="detail-field-val">${fmtDate(c.inicio)}</div></div>
+      <div class="detail-field"><div class="detail-field-label">Nascimento</div><div class="detail-field-val">${fmtDate(c.nasc)}</div></div>
+      <div class="detail-field"><div class="detail-field-label">Total pago</div><div class="detail-field-val highlight">${fmtBRL(totalPago)}</div></div>
+      <div class="detail-field"><div class="detail-field-label">Mensalidades</div><div class="detail-field-val">${mens.length} registros</div></div>
+    </div>
+    ${c.obs ? `<div style="font-size:12px;color:var(--text2);background:var(--bg2);padding:10px 12px;border-radius:var(--radius);margin-bottom:1rem">📝 ${c.obs}</div>` : ''}
+    <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Histórico de mensalidades</div>
+    ${mens.length ? `
+      <div style="border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden">
+        ${[...mens].reverse().slice(0,8).map(m=>`
+          <div style="padding:9px 12px;border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <span style="font-size:13px;font-weight:600">${fmtMes(m.ref)}</span>
+              <span style="font-size:11px;color:var(--text2);margin-left:8px">${fmtDate(m.venc)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:13px">${fmtBRL(m.valor)}</span>
+              ${statusBadge(m.status)}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '<div style="color:var(--text3);font-size:13px">Sem mensalidades cadastradas.</div>'}
+  `;
+  openModal('modal-detalhe');
+}
+
+function editarCliente(id) {
+  const c = clientes.find(x=>x.id===id); if(!c) return;
+  editandoId = id;
+  document.getElementById('modal-cliente-title').textContent = 'Editar cliente';
+  document.getElementById('c-nome').value = c.nome;
+  document.getElementById('c-cpf').value = c.cpf;
+  document.getElementById('c-tel').value = c.tel||'';
+  document.getElementById('c-email').value = c.email||'';
+  document.getElementById('c-nasc').value = c.nasc||'';
+  document.getElementById('c-inicio').value = c.inicio||'';
+  document.getElementById('c-status').value = c.status;
+  document.getElementById('c-obs').value = c.obs||'';
+  planoSelecionado = { nome: c.plano, valor: c.valor };
+  document.querySelectorAll('.plano-card').forEach(el => el.classList.toggle('selected', el.dataset.plano===c.plano));
+  openModal('modal-cliente');
+}
+
+function excluirCliente(id) {
+  const c = clientes.find(x=>x.id===id); if(!c) return;
+  if(!confirm(`Excluir o cliente "${c.nome}"?\nIsso também removerá ${mensalidades.filter(m=>m.clienteId===id).length} mensalidade(s).`)) return;
+  clientes = clientes.filter(c=>c.id!==id);
+  mensalidades = mensalidades.filter(m=>m.clienteId!==id);
+  save(); renderClientes(); updateMetrics();
+  toast('Cliente excluído.', 'danger');
+}
+
+function salvarCliente() {
+  const nome = document.getElementById('c-nome').value.trim();
+  const cpf = document.getElementById('c-cpf').value.trim();
+  const inicio = document.getElementById('c-inicio').value;
+  if(!nome) { toast('Informe o nome do aluno.', 'danger'); return; }
+  if(!cpf || cpf.length < 14) { toast('CPF inválido.', 'danger'); return; }
+  if(!inicio) { toast('Informe a data de início.', 'danger'); return; }
+  if(!planoSelecionado) { toast('Selecione um plano.', 'danger'); return; }
+  if(!editandoId && clientes.find(c=>c.cpf===cpf)) { toast('Já existe um cliente com este CPF.', 'danger'); return; }
+
+  const obj = {
+    id: editandoId || nextId(clientes),
+    nome, cpf,
+    tel: document.getElementById('c-tel').value.trim(),
+    email: document.getElementById('c-email').value.trim(),
+    nasc: document.getElementById('c-nasc').value,
+    plano: planoSelecionado.nome,
+    valor: planoSelecionado.valor,
+    inicio,
+    status: document.getElementById('c-status').value,
+    obs: document.getElementById('c-obs').value.trim(),
+  };
+
+  if(editandoId) { const i = clientes.findIndex(c=>c.id===editandoId); clientes[i]=obj; toast('Cliente atualizado!', 'success'); }
+  else { clientes.push(obj); toast('Cliente cadastrado!', 'success'); }
+
+  save(); closeModal('modal-cliente'); renderClientes(); updateMetrics();
+}
+
+// ========== MENSALIDADES ==========
+function populateMesFilter() {
+  const meses = [...new Set(mensalidades.map(m=>m.ref))].sort().reverse();
+  const sel = document.getElementById('filter-mes');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Todos os meses</option>' + meses.map(m=>`<option value="${m}">${fmtMes(m)}</option>`).join('');
+  sel.value = cur;
+}
+
+function renderMensalidades() {
+  const q = (document.getElementById('search-pag').value||'').toLowerCase();
+  const st = document.getElementById('filter-pag').value;
+  const mes = document.getElementById('filter-mes').value;
+
+  let list = mensalidades.filter(m => {
+    const c = clientes.find(x=>x.id===m.clienteId)||{nome:''};
+    const match = c.nome.toLowerCase().includes(q);
+    const sOk = !st || m.status===st;
+    const mOk = !mes || m.ref===mes;
+    return match && sOk && mOk;
+  }).sort((a,b) => b.venc.localeCompare(a.venc));
+
+  document.getElementById('count-mens').textContent = `${list.length} registro(s)`;
+  const tbody = document.getElementById('tabela-mensalidades');
+  const empty = document.getElementById('empty-mensalidades');
+
+  if(!list.length) { tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  tbody.innerHTML = list.map(m => {
+    const c = clientes.find(x=>x.id===m.clienteId)||{nome:'Desconhecido',plano:'—'};
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar">${initials(c.nome)}</div><div style="font-weight:600">${c.nome}</div></div></td>
+      <td>${c.plano}</td>
+      <td>${fmtMes(m.ref)}</td>
+      <td>${fmtDate(m.venc)}</td>
+      <td style="font-weight:600">${fmtBRL(m.valor)}</td>
+      <td>${statusBadge(m.status)}</td>
+      <td style="font-size:12px;color:var(--text2)">${m.datapag ? fmtDate(m.datapag) : '—'}${m.forma?' · '+m.forma:''}</td>
+      <td>
+        <div class="actions">
+          ${m.status!=='pago'?`<button class="btn sm primary" onclick="marcarPago(${m.id})">✓ Pago</button>`:''}
+          ${m.status==='pago'?`<button class="btn sm" onclick="estornar(${m.id})">Estornar</button>`:''}
+          <button class="btn sm danger" onclick="excluirPag(${m.id})">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function populateAlunoSelect() {
+  const sel = document.getElementById('p-aluno');
+  sel.innerHTML = clientes.map(c=>`<option value="${c.id}">${c.nome} (${c.plano})</option>`).join('');
+  onAlunoChange();
+}
+
+function onAlunoChange() {
+  const id = parseInt(document.getElementById('p-aluno').value);
+  const c = clientes.find(x=>x.id===id);
+  if(c) document.getElementById('p-valor').value = c.valor.toFixed(2);
+}
+
+function onStatusChange() {
+  const s = document.getElementById('p-status').value;
+  document.getElementById('p-datapag-group').style.display = s==='pago' ? 'flex' : 'none';
+  if(s==='pago' && !document.getElementById('p-datapag').value) document.getElementById('p-datapag').value = todayStr();
+}
+
+function salvarPagamento() {
+  const clienteId = parseInt(document.getElementById('p-aluno').value);
+  const ref = document.getElementById('p-ref').value;
+  const venc = document.getElementById('p-venc').value;
+  const valor = document.getElementById('p-valor').value;
+  const status = document.getElementById('p-status').value;
+
+  if(!clienteId||!ref||!venc||!valor) { toast('Preencha os campos obrigatórios.', 'danger'); return; }
+
+  mensalidades.push({
+    id: nextId(mensalidades),
+    clienteId, ref, venc,
+    valor: parseFloat(valor),
+    status,
+    datapag: document.getElementById('p-datapag').value,
+    forma: document.getElementById('p-forma').value,
+    obs: document.getElementById('p-obs').value,
+  });
+
+  save(); closeModal('modal-pagamento');
+  populateMesFilter(); renderMensalidades(); updateMetrics(); renderDashboard();
+  toast('Pagamento registrado!', 'success');
+  ['p-ref','p-venc','p-datapag','p-obs'].forEach(i=>{ const el=document.getElementById(i); if(el) el.value=''; });
+  document.getElementById('p-status').value='pendente';
+  document.getElementById('p-forma').value='';
+  document.getElementById('p-datapag-group').style.display='none';
+}
+
+function marcarPago(id) {
+  const m = mensalidades.find(x=>x.id===id); if(!m) return;
+  m.status='pago';
+  m.datapag = m.datapag || todayStr();
+  save(); renderMensalidades(); updateMetrics(); renderDashboard();
+  toast('Pagamento confirmado!', 'success');
+}
+
+function estornar(id) {
+  if(!confirm('Estornar este pagamento? O status voltará para Pendente.')) return;
+  const m = mensalidades.find(x=>x.id===id); if(!m) return;
+  m.status='pendente'; m.datapag='';
+  save(); renderMensalidades(); updateMetrics();
+  toast('Pagamento estornado.', 'danger');
+}
+
+function excluirPag(id) {
+  if(!confirm('Excluir este registro de pagamento?')) return;
+  mensalidades = mensalidades.filter(m=>m.id!==id);
+  save(); populateMesFilter(); renderMensalidades(); updateMetrics();
+  toast('Registro excluído.', 'danger');
+}
+
+// ========== MODAL HELPERS ==========
+function openModal(id) {
+  if(id==='modal-pagamento') {
+    populateAlunoSelect();
+    const today = todayStr();
+    if(!document.getElementById('p-ref').value) document.getElementById('p-ref').value = today.slice(0,7);
+    if(!document.getElementById('p-venc').value) document.getElementById('p-venc').value = today;
+    document.getElementById('p-datapag-group').style.display='none';
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+function openModalCliente() {
+  editandoId = null; planoSelecionado = null;
+  document.getElementById('modal-cliente-title').textContent = 'Novo cliente';
+  ['c-nome','c-cpf','c-tel','c-email','c-obs'].forEach(i=>{ const el=document.getElementById(i); if(el) el.value=''; });
+  ['c-nasc','c-inicio'].forEach(i=>{ const el=document.getElementById(i); if(el) el.value=''; });
+  document.getElementById('c-status').value='ativo';
+  document.querySelectorAll('.plano-card').forEach(c=>c.classList.remove('selected'));
+  openModal('modal-cliente');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if(id==='modal-cliente') { editandoId=null; planoSelecionado=null; }
+}
+
+function selectPlano(el, nome, valor) {
+  document.querySelectorAll('.plano-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  planoSelecionado = { nome, valor };
+}
+
+// Fechar modal ao clicar fora
+document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if(e.target===m) closeModal(m.id); }));
+
+// ========== MÁSCARAS ==========
+function maskCPF(el) {
+  let v = el.value.replace(/\D/g,'');
+  if(v.length>3) v = v.slice(0,3)+'.'+v.slice(3);
+  if(v.length>7) v = v.slice(0,7)+'.'+v.slice(7);
+  if(v.length>11) v = v.slice(0,11)+'-'+v.slice(11);
+  el.value = v.slice(0,14);
+}
+function maskTel(el) {
+  let v = el.value.replace(/\D/g,'');
+  if(v.length>0) v='('+v;
+  if(v.length>3) v=v.slice(0,3)+') '+v.slice(3);
+  if(v.length>10) v=v.slice(0,10)+'-'+v.slice(10);
+  el.value = v.slice(0,15);
+}
+
+// ========== TOP ACTION INIT ==========
+function topActionClick() { openModalCliente(); }
+
+// ========== BOOT ==========
+loadData();
+updateMetrics();
+renderDashboard();
+</script>
+</body>
+</html>
